@@ -62,9 +62,11 @@ frecuencia y PCM de 16 bits. Para otros formatos, como MP3, decodifica antes el 
 ```csharp
 await using var session = engine.CreateStreamingSession(new StreamingOptions { Language = "es" });
 var updates = await session.PushAsync(samples); // cada bloque de audio, según llega
+var last = await session.FinishAsync(); // al terminar, los últimos textos
 ```
 
-Cada llamada devuelve los textos parciales y los finales. El [ejemplo del micrófono](samples/Microphone) está completo y
+Las dos llamadas devuelven los textos parciales, que aún pueden cambiar, y los finales. El [README en
+inglés](README.md#transcribe-live-audio) explica cada aviso. El [ejemplo del micrófono](samples/Microphone) está completo y
 funciona en Windows:
 
 ```shell

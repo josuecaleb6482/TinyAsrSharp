@@ -5,6 +5,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+### Changed
+
+- The README explains every update of the live audio, and its example also shows the last words.
+
 ## [0.1.0-preview.1]
 
 First version, based on TinyASR `c2e03f2` (API version 10).

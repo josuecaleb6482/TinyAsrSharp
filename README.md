@@ -71,12 +71,19 @@ await using var session = engine.CreateStreamingSession(new StreamingOptions { L
 
 await foreach (var samples in microphone) // your blocks of mono 16 kHz samples
 {
-    foreach (var update in await session.PushAsync(samples))
+    Show(await session.PushAsync(samples));
+}
+
+Show(await session.FinishAsync()); // the last words
+
+static void Show(IReadOnlyList<TranscriptionUpdate> updates)
+{
+    foreach (var update in updates)
     {
         switch (update)
         {
             case TranscriptionCommitted final:
-                Console.WriteLine(final.Text); // these words will not change
+                Console.WriteLine($"\r{final.Text}"); // final words
                 break;
             case TranscriptionPartial partial:
                 Console.Write($"\r{partial.Text}"); // replaces the previous partial
@@ -84,9 +91,16 @@ await foreach (var samples in microphone) // your blocks of mono 16 kHz samples
         }
     }
 }
-
-await session.FinishAsync(); // returns the last updates
 ```
+
+| Update | What it means |
+| --- | --- |
+| `TranscriptionPartial` | Words that may still change. They replace the previous partial. |
+| `TranscriptionCommitted` | Final words, to append to the text. |
+| `EndOfTurnEstimated` | At a pause, the probability that the speaker has finished. |
+| `TranscriptionReplaced` | The whole text again, with paragraphs. It replaces all the committed words. It only comes from `FinishAsync`, and only if you set `ParagraphModelPath`. |
+
+Ignore the types that you do not know: later versions may add more.
 
 To try it with your own voice on Windows, run the [microphone sample](https://github.com/josuecaleb6482/TinyAsrSharp/tree/main/samples/Microphone).
 
@@ -153,8 +167,8 @@ The errors of the library derive from `TinyAsrException`:
 - If the native code hits an internal error (a Rust panic), the process ends. .NET cannot catch it. If you process
   audio from strangers on a server, consider a separate process.
 - It does not run in the browser (Blazor WebAssembly). See [why](https://github.com/josuecaleb6482/TinyAsrSharp/blob/main/docs/architecture.md).
-- It has been tested with synthetic voices on a few phrases. For the precision in each language, see the
-  [benchmark of TinyASR](https://dkaraush.github.io/tinyasr/benchmark.html).
+- The tests of this package recognize short recordings in English and Spanish. They do not measure precision: for that, see
+  the [benchmark of TinyASR](https://dkaraush.github.io/tinyasr/benchmark.html).
 
 ## More
 
