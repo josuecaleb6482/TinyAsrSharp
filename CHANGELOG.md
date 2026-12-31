@@ -5,6 +5,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+## [0.1.0-preview.2]
+
+The code is the same as in 0.1.0-preview.1.
+
 ### Changed
 
 - The README explains every update of the live audio, and its example also shows the last words.
