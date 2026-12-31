@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  native:
+    name: Native ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, os: windows-latest }
+          - { rid: win-arm64, os: windows-latest }
+          - { rid: linux-x64, os: ubuntu-latest, zig: --zig }
+          - { rid: linux-arm64, os: ubuntu-latest, zig: --zig }
+          - { rid: osx-x64, os: macos-latest }
+          - { rid: osx-arm64, os: macos-latest }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Install Zig, to support older Linux systems
+        if: matrix.zig
+        run: pip install --break-system-packages cargo-zigbuild==0.25.1 ziglang==0.17.1
+      - run: dotnet run eng/build-native.cs -- --rid ${{ matrix.rid }} ${{ matrix.zig }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: native-${{ matrix.rid }}
+          path: artifacts/native
+          if-no-files-found: error
+
+  package:
+    name: Package
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: native-*
+          path: artifacts/native
+          merge-multiple: true
+      - run: dotnet format --verify-no-changes
+      - run: dotnet pack src/TinyAsrSharp -c Release -o artifacts/packages
+      - run: dotnet run eng/validate-package.cs -- artifacts/packages
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/packages
+          if-no-files-found: error
+
+  test:
+    name: Test ${{ matrix.os }}
+    needs: package
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm, ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel]
+    env:
+      TINYASR_REQUIRE_MODELS: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+          global-json-file: global.json
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: native-*
+          path: artifacts/native
+          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: artifacts/packages
+      - uses: actions/cache@v6
+        with:
+          path: models
+          key: models-${{ hashFiles('eng/download-models.cs') }}
+          enableCrossOsArchive: true
+      - run: dotnet run eng/download-models.cs
+      - run: dotnet test -c Release
+      - name: Use the package as an application would
+        run: dotnet run --project tests/PackageSmokeTest -- models tests/TinyAsrSharp.Tests/assets/es.wav

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/Microphone/Microphone.csproj" />
+    <Project Path="samples/Transcribe/Transcribe.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/TinyAsrSharp/TinyAsrSharp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TinyAsrSharp.Tests/TinyAsrSharp.Tests.csproj" />
+  </Folder>
+</Solution>

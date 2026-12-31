@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+TestResults/
+/artifacts/
+/models/
+/native/target/
+/native/upstream/

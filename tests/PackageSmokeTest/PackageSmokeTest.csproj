@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Uses the package from artifacts/packages, not the project, so it is not in the solution. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RestoreAdditionalProjectSources>$(RepositoryRoot)artifacts/packages</RestoreAdditionalProjectSources>
+    <!-- not the global folder, where a package of the same version from an earlier build may be -->
+    <RestorePackagesPath>$(MSBuildThisFileDirectory)obj/packages</RestorePackagesPath>
+    <PublishAot Condition="'$(PublishAot)' == ''">false</PublishAot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TinyAsrSharp" VersionOverride="$(VersionPrefix)-$(VersionSuffix)" Condition="'$(VersionSuffix)' != ''" />
+    <PackageReference Include="TinyAsrSharp" VersionOverride="$(VersionPrefix)" Condition="'$(VersionSuffix)' == ''" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Package">
+    <IsPackable>true</IsPackable>
+    <PackageId>TinyAsrSharp</PackageId>
+    <Title>TinyAsrSharp</Title>
+    <Authors>josuecaleb6482</Authors>
+    <Copyright>Copyright (c) josuecaleb6482 2026</Copyright>
+    <Description>On-device speech recognition for .NET with TinyASR: transcribe recordings and live audio in 75 languages, with word timestamps and language detection. Unofficial wrapper of the native TinyASR library. Model files are downloaded separately.</Description>
+    <PackageTags>speech-recognition speech-to-text asr transcription tinyasr audio offline on-device streaming</PackageTags>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/josuecaleb6482/TinyAsrSharp</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/josuecaleb6482/TinyAsrSharp</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReleaseNotes>See https://github.com/josuecaleb6482/TinyAsrSharp/blob/main/CHANGELOG.md</PackageReleaseNotes>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <!-- After the first stable release, set PackageValidationBaselineVersion to it to detect breaking changes. -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TinyAsrSharp.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="$(RepositoryRoot)README.md;$(RepositoryRoot)assets/icon.png;$(RepositoryRoot)LICENSE;$(RepositoryRoot)THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+
+  <!-- Native libraries built by eng/build-native.cs: all of them go in the package, and the one of this computer next to
+       the output of the projects that reference this one. -->
+  <ItemGroup>
+    <None Include="$(NativeArtifacts)*/native/*" Pack="true" PackagePath="runtimes/" Visible="false" />
+    <!-- Not Content: the package would then leave this library out. -->
+    <ContentWithTargetPath Include="$(NativeArtifacts)$(NETCoreSdkPortableRuntimeIdentifier)/native/*" TargetPath="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <Target Name="CheckNativeLibraries" BeforeTargets="GenerateNuspec">
+    <ItemGroup>
+      <_RequiredRid Include="$(RequiredNativeRids)" />
+      <_MissingRid Include="@(_RequiredRid)" Condition="!Exists('$(NativeArtifacts)%(Identity)/native')" />
+    </ItemGroup>
+    <Error Condition="'@(_MissingRid)' != ''" Text="The package needs native libraries that are not built: @(_MissingRid). See CONTRIBUTING.md." />
+  </Target>
+
+</Project>

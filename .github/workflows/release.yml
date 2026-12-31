@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci.yml
+
+  github:
+    name: GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+      - name: Check that the tag is the version of the package
+        run: test -f "packages/TinyAsrSharp.${GITHUB_REF_NAME#v}.nupkg"
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: packages/*
+      - name: Create the release with its section of the changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v title="## [$version]" 'index($0, "## [") == 1 { found = index($0, title) == 1; next } found' CHANGELOG.md > notes.md
+          test -s notes.md
+          case "$version" in *-*) prerelease=--prerelease ;; *) prerelease= ;; esac
+          gh release create "$GITHUB_REF_NAME" packages/* --verify-tag --title "$version" --notes-file notes.md $prerelease
+
+  nuget:
+    name: NuGet.org
+    needs: github
+    if: vars.PUBLISH_TO_NUGET == 'true'
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Push the package and, with it, its symbols
+        run: dotnet nuget push "packages/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json

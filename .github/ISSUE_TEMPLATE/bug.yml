@@ -1,0 +1,29 @@
+name: Error
+description: Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what did you expect?
+      description: Include the code and the complete exception.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of TinyAsrSharp
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System, architecture and version of .NET
+      placeholder: Windows 11 x64, .NET 10.0.1
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model and language
+      placeholder: en-es-it-pt.tzf.gz, es

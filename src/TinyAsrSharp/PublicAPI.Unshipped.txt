@@ -1,0 +1,147 @@
+#nullable enable
+const TinyAsrSharp.TinyAsrAudio.SampleRate = 16000 -> int
+const TinyAsrSharp.TranscriptionOptions.DefaultBeamWidth = 4 -> int
+Microsoft.Extensions.DependencyInjection.TinyAsrServiceCollectionExtensions
+override TinyAsrSharp.TranscribedWord.ToString() -> string!
+override TinyAsrSharp.TranscriptionResult.ToString() -> string!
+override TinyAsrSharp.TranscriptionSegment.ToString() -> string!
+static Microsoft.Extensions.DependencyInjection.TinyAsrServiceCollectionExtensions.AddTinyAsr(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Microsoft.Extensions.DependencyInjection.TinyAsrServiceCollectionExtensions.AddTinyAsr(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<TinyAsrSharp.TinyAsrOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static TinyAsrSharp.TinyAsrAudio.FromPcm16(System.ReadOnlySpan<byte> pcm) -> float[]!
+static TinyAsrSharp.TinyAsrAudio.ReadWavAsync(System.IO.Stream! stream, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<float[]!>!
+static TinyAsrSharp.TinyAsrAudio.ReadWavFileAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<float[]!>!
+static TinyAsrSharp.TinyAsrAudio.Resample(System.ReadOnlySpan<float> samples, int sampleRate) -> float[]!
+static TinyAsrSharp.TinyAsrEngine.Load(TinyAsrSharp.TinyAsrOptions! options) -> TinyAsrSharp.TinyAsrEngine!
+static TinyAsrSharp.TinyAsrEngine.LoadAsync(TinyAsrSharp.TinyAsrOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TinyAsrSharp.TinyAsrEngine!>!
+static TinyAsrSharp.TinyAsrEngineExtensions.TranscribeWavAsync(this TinyAsrSharp.ITinyAsrEngine! engine, System.IO.Stream! wav, TinyAsrSharp.TranscriptionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TinyAsrSharp.TranscriptionResult!>!
+static TinyAsrSharp.TinyAsrEngineExtensions.TranscribeWavFileAsync(this TinyAsrSharp.ITinyAsrEngine! engine, string! path, TinyAsrSharp.TranscriptionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TinyAsrSharp.TranscriptionResult!>!
+TinyAsrSharp.ContextHints
+TinyAsrSharp.ContextHints.Caption.get -> string?
+TinyAsrSharp.ContextHints.Caption.init -> void
+TinyAsrSharp.ContextHints.ContextHints() -> void
+TinyAsrSharp.ContextHints.Description.get -> string?
+TinyAsrSharp.ContextHints.Description.init -> void
+TinyAsrSharp.ContextHints.Score.get -> float?
+TinyAsrSharp.ContextHints.Score.init -> void
+TinyAsrSharp.ContextHints.Title.get -> string?
+TinyAsrSharp.ContextHints.Title.init -> void
+TinyAsrSharp.EndOfTurnEstimated
+TinyAsrSharp.EndOfTurnEstimated.EndOfTurnEstimated() -> void
+TinyAsrSharp.EndOfTurnEstimated.IsEndOfTurn.get -> bool
+TinyAsrSharp.EndOfTurnEstimated.Position.get -> System.TimeSpan
+TinyAsrSharp.EndOfTurnEstimated.Position.init -> void
+TinyAsrSharp.EndOfTurnEstimated.Probability.get -> float
+TinyAsrSharp.EndOfTurnEstimated.Probability.init -> void
+TinyAsrSharp.ITinyAsrEngine
+TinyAsrSharp.ITinyAsrEngine.CanDetectLanguage.get -> bool
+TinyAsrSharp.ITinyAsrEngine.CreateStreamingSession(TinyAsrSharp.StreamingOptions? options = null) -> TinyAsrSharp.ITinyAsrStreamingSession!
+TinyAsrSharp.ITinyAsrEngine.DetectLanguageAsync(System.ReadOnlyMemory<float> samples, System.Collections.Generic.IEnumerable<string!>? candidates = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TinyAsrSharp.LanguageDetectionResult?>!
+TinyAsrSharp.ITinyAsrEngine.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+TinyAsrSharp.ITinyAsrEngine.StreamingChunkDuration.get -> System.TimeSpan
+TinyAsrSharp.ITinyAsrEngine.TranscribeAsync(System.ReadOnlyMemory<float> samples, TinyAsrSharp.TranscriptionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TinyAsrSharp.TranscriptionResult!>!
+TinyAsrSharp.ITinyAsrEngine.TranscribeSegmentsAsync(System.Collections.Generic.IAsyncEnumerable<System.ReadOnlyMemory<float>>! audio, TinyAsrSharp.TranscriptionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<TinyAsrSharp.TranscriptionSegment!>!
+TinyAsrSharp.ITinyAsrStreamingSession
+TinyAsrSharp.ITinyAsrStreamingSession.FinishAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<TinyAsrSharp.TranscriptionUpdate!>!>!
+TinyAsrSharp.ITinyAsrStreamingSession.Language.get -> string!
+TinyAsrSharp.ITinyAsrStreamingSession.PushAsync(System.ReadOnlyMemory<float> samples, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<TinyAsrSharp.TranscriptionUpdate!>!>!
+TinyAsrSharp.LanguageDetectionResult
+TinyAsrSharp.LanguageDetectionResult.Language.get -> string!
+TinyAsrSharp.LanguageDetectionResult.Language.init -> void
+TinyAsrSharp.LanguageDetectionResult.LanguageDetectionResult() -> void
+TinyAsrSharp.LanguageDetectionResult.Probability.get -> float
+TinyAsrSharp.LanguageDetectionResult.Probability.init -> void
+TinyAsrSharp.StreamingOptions
+TinyAsrSharp.StreamingOptions.LowCpu.get -> bool
+TinyAsrSharp.StreamingOptions.LowCpu.init -> void
+TinyAsrSharp.StreamingOptions.StreamingOptions() -> void
+TinyAsrSharp.TinyAsrAudio
+TinyAsrSharp.TinyAsrAudioFormatException
+TinyAsrSharp.TinyAsrEngine
+TinyAsrSharp.TinyAsrEngine.CanDetectLanguage.get -> bool
+TinyAsrSharp.TinyAsrEngine.CreateStreamingSession(TinyAsrSharp.StreamingOptions? options = null) -> TinyAsrSharp.ITinyAsrStreamingSession!
+TinyAsrSharp.TinyAsrEngine.DetectLanguageAsync(System.ReadOnlyMemory<float> samples, System.Collections.Generic.IEnumerable<string!>? candidates = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TinyAsrSharp.LanguageDetectionResult?>!
+TinyAsrSharp.TinyAsrEngine.Dispose() -> void
+TinyAsrSharp.TinyAsrEngine.DisposeAsync() -> System.Threading.Tasks.ValueTask
+TinyAsrSharp.TinyAsrEngine.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+TinyAsrSharp.TinyAsrEngine.StreamingChunkDuration.get -> System.TimeSpan
+TinyAsrSharp.TinyAsrEngine.TranscribeAsync(System.ReadOnlyMemory<float> samples, TinyAsrSharp.TranscriptionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TinyAsrSharp.TranscriptionResult!>!
+TinyAsrSharp.TinyAsrEngine.TranscribeSegmentsAsync(System.Collections.Generic.IAsyncEnumerable<System.ReadOnlyMemory<float>>! audio, TinyAsrSharp.TranscriptionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<TinyAsrSharp.TranscriptionSegment!>!
+TinyAsrSharp.TinyAsrEngineExtensions
+TinyAsrSharp.TinyAsrException
+TinyAsrSharp.TinyAsrException.TinyAsrException() -> void
+TinyAsrSharp.TinyAsrException.TinyAsrException(string? message) -> void
+TinyAsrSharp.TinyAsrException.TinyAsrException(string? message, System.Exception? innerException) -> void
+TinyAsrSharp.TinyAsrLanguageNotSupportedException
+TinyAsrSharp.TinyAsrLanguageNotSupportedException.Language.get -> string!
+TinyAsrSharp.TinyAsrLanguageNotSupportedException.SupportedLanguages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+TinyAsrSharp.TinyAsrModelLoadException
+TinyAsrSharp.TinyAsrModelLoadException.ModelPath.get -> string!
+TinyAsrSharp.TinyAsrNativeLibraryException
+TinyAsrSharp.TinyAsrOptions
+TinyAsrSharp.TinyAsrOptions.DefaultLanguage.get -> string?
+TinyAsrSharp.TinyAsrOptions.DefaultLanguage.set -> void
+TinyAsrSharp.TinyAsrOptions.LanguageDetectionModelPath.get -> string?
+TinyAsrSharp.TinyAsrOptions.LanguageDetectionModelPath.set -> void
+TinyAsrSharp.TinyAsrOptions.ModelPath.get -> string!
+TinyAsrSharp.TinyAsrOptions.ModelPath.set -> void
+TinyAsrSharp.TinyAsrOptions.ParagraphModelPath.get -> string?
+TinyAsrSharp.TinyAsrOptions.ParagraphModelPath.set -> void
+TinyAsrSharp.TinyAsrOptions.ThreadCount.get -> int
+TinyAsrSharp.TinyAsrOptions.ThreadCount.set -> void
+TinyAsrSharp.TinyAsrOptions.TinyAsrOptions() -> void
+TinyAsrSharp.TinyAsrOptions.VadModelPath.get -> string!
+TinyAsrSharp.TinyAsrOptions.VadModelPath.set -> void
+TinyAsrSharp.TranscribedWord
+TinyAsrSharp.TranscribedWord.End.get -> System.TimeSpan
+TinyAsrSharp.TranscribedWord.End.init -> void
+TinyAsrSharp.TranscribedWord.IsJoinedToPrevious.get -> bool
+TinyAsrSharp.TranscribedWord.IsJoinedToPrevious.init -> void
+TinyAsrSharp.TranscribedWord.IsLineBreak.get -> bool
+TinyAsrSharp.TranscribedWord.Start.get -> System.TimeSpan
+TinyAsrSharp.TranscribedWord.Start.init -> void
+TinyAsrSharp.TranscribedWord.Text.get -> string!
+TinyAsrSharp.TranscribedWord.Text.init -> void
+TinyAsrSharp.TranscribedWord.TranscribedWord() -> void
+TinyAsrSharp.TranscriptionCommitted
+TinyAsrSharp.TranscriptionCommitted.Text.get -> string!
+TinyAsrSharp.TranscriptionCommitted.TranscriptionCommitted() -> void
+TinyAsrSharp.TranscriptionCommitted.Words.get -> System.Collections.Generic.IReadOnlyList<TinyAsrSharp.TranscribedWord!>!
+TinyAsrSharp.TranscriptionCommitted.Words.init -> void
+TinyAsrSharp.TranscriptionOptions
+TinyAsrSharp.TranscriptionOptions.BeamWidth.get -> int
+TinyAsrSharp.TranscriptionOptions.BeamWidth.init -> void
+TinyAsrSharp.TranscriptionOptions.Context.get -> TinyAsrSharp.ContextHints?
+TinyAsrSharp.TranscriptionOptions.Context.init -> void
+TinyAsrSharp.TranscriptionOptions.Language.get -> string?
+TinyAsrSharp.TranscriptionOptions.Language.init -> void
+TinyAsrSharp.TranscriptionOptions.TranscriptionOptions() -> void
+TinyAsrSharp.TranscriptionPartial
+TinyAsrSharp.TranscriptionPartial.TentativeWords.get -> System.Collections.Generic.IReadOnlyList<TinyAsrSharp.TranscribedWord!>!
+TinyAsrSharp.TranscriptionPartial.TentativeWords.init -> void
+TinyAsrSharp.TranscriptionPartial.Text.get -> string!
+TinyAsrSharp.TranscriptionPartial.TranscriptionPartial() -> void
+TinyAsrSharp.TranscriptionPartial.Words.get -> System.Collections.Generic.IReadOnlyList<TinyAsrSharp.TranscribedWord!>!
+TinyAsrSharp.TranscriptionPartial.Words.init -> void
+TinyAsrSharp.TranscriptionReplaced
+TinyAsrSharp.TranscriptionReplaced.Text.get -> string!
+TinyAsrSharp.TranscriptionReplaced.TranscriptionReplaced() -> void
+TinyAsrSharp.TranscriptionReplaced.Words.get -> System.Collections.Generic.IReadOnlyList<TinyAsrSharp.TranscribedWord!>!
+TinyAsrSharp.TranscriptionReplaced.Words.init -> void
+TinyAsrSharp.TranscriptionResult
+TinyAsrSharp.TranscriptionResult.Duration.get -> System.TimeSpan
+TinyAsrSharp.TranscriptionResult.Duration.init -> void
+TinyAsrSharp.TranscriptionResult.Language.get -> string!
+TinyAsrSharp.TranscriptionResult.Language.init -> void
+TinyAsrSharp.TranscriptionResult.Segments.get -> System.Collections.Generic.IReadOnlyList<TinyAsrSharp.TranscriptionSegment!>!
+TinyAsrSharp.TranscriptionResult.Segments.init -> void
+TinyAsrSharp.TranscriptionResult.Text.get -> string!
+TinyAsrSharp.TranscriptionResult.TranscriptionResult() -> void
+TinyAsrSharp.TranscriptionResult.Words.get -> System.Collections.Generic.IEnumerable<TinyAsrSharp.TranscribedWord!>!
+TinyAsrSharp.TranscriptionSegment
+TinyAsrSharp.TranscriptionSegment.End.get -> System.TimeSpan
+TinyAsrSharp.TranscriptionSegment.Start.get -> System.TimeSpan
+TinyAsrSharp.TranscriptionSegment.Text.get -> string!
+TinyAsrSharp.TranscriptionSegment.TranscriptionSegment() -> void
+TinyAsrSharp.TranscriptionSegment.Words.get -> System.Collections.Generic.IReadOnlyList<TinyAsrSharp.TranscribedWord!>!
+TinyAsrSharp.TranscriptionSegment.Words.init -> void
+TinyAsrSharp.TranscriptionUpdate
