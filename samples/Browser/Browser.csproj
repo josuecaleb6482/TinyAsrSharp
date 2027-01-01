@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>BrowserSample</RootNamespace>
+    <AssemblyName>BrowserSample</AssemblyName>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />
+    <ProjectReference Include="../../src/TinyAsrSharp.Browser/TinyAsrSharp.Browser.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="../../tests/TinyAsrSharp.Tests/assets/en.wav;../../assets/icon.png" Link="wwwroot/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,226 @@
+@page "/"
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject HttpClient Http
+
+<main>
+    <h1>TinyAsrSharp in the browser</h1>
+    <p class="soft">Speech to text with Blazor WebAssembly. The audio does not leave this computer.</p>
+
+    @if (_engine is null && _saved is not false)
+    {
+        <p class="soft" id="loading">Loading the saved model…</p>
+    }
+    else if (_engine is null)
+    {
+        <div class="row">
+            <button class="main" id="load" disabled="@_busy" @onclick="LoadAsync">Download the model (34 MB)</button>
+            <span class="soft">English, Spanish, Italian and Portuguese. It is only downloaded the first time.</span>
+        </div>
+        @if (_busy)
+        {
+            <progress max="1" value="@_download.ToString(CultureInfo.InvariantCulture)"></progress>
+        }
+    }
+    else
+    {
+        <div class="row">
+            <select id="language" aria-label="Language" @bind="_language" disabled="@(_busy || _recording is not null)">
+                @foreach (var language in _engine.Languages)
+                {
+                    <option value="@language">@language</option>
+                }
+            </select>
+            <select id="threads" aria-label="Threads" value="@_engine.ThreadCount" @onchange="ChangeThreadsAsync"
+                    disabled="@(_busy || _recording is not null)">
+                @for (var n = 1; n <= _processors; n++)
+                {
+                    <option value="@n">@(n == 1 ? "1 thread" : $"{n} threads")</option>
+                }
+            </select>
+            <button id="sample" disabled="@(_busy || _recording is not null)" @onclick="SampleAsync">Sample audio</button>
+            <label class="file @(_busy || _recording is not null ? "off" : "")">
+                Choose a file…
+                <InputFile @key="_picker" accept="audio/*,video/*" disabled="@(_busy || _recording is not null)" OnChange="FileAsync" />
+            </label>
+            <button class="main" id="mic" disabled="@_busy" @onclick="ToggleMicrophoneAsync">
+                @(_recording is null ? "Speak" : "Stop")
+            </button>
+        </div>
+    }
+
+    @if (_engine is { IsInterpreted: true })
+    {
+        <div class="notice" id="slow" role="alert">
+            <strong>The enhanced security of Edge is slowing down the transcription.</strong>
+            <p>With it, live transcription cannot keep up with you. To turn it off only here:</p>
+            <ol>
+                <li>Select the icon to the left of the address.</li>
+                <li>Open the enhanced security option and turn it off for this site.</li>
+                <li>Reload the page.</li>
+            </ol>
+        </div>
+    }
+
+    @if (_engine is not null)
+    {
+        <div class="text" id="text" aria-live="polite">@_final<span class="soft">@_partial</span></div>
+    }
+
+    <p class="soft" id="status">@_status</p>
+    @if (_error is not null)
+    {
+        <p class="error" id="error" role="alert">@_error</p>
+    }
+</main>
+
+@code {
+    private const string Models =
+        "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/";
+
+    private BrowserTinyAsrEngine? _engine;
+    private BrowserAudio? _audio;
+    private ITinyAsrStreamingSession? _session;
+    private IAsyncDisposable? _recording;
+    private object _picker = new();
+    private string _language = "en";
+    private string _final = "", _partial = "", _status = "";
+    private string? _error;
+    private double _download;
+    private bool _busy;
+    private int _processors = 1;
+    private int? _threads;
+
+    /// <summary>Whether the model was downloaded in an earlier visit; null until it is known.</summary>
+    private bool? _saved;
+
+    private BrowserTinyAsrOptions Options => new()
+    {
+        ModelUrl = Models + "en-es-it-pt.tzf.gz",
+        VadModelUrl = Models + "silero_vad.onnx.gz",
+        DefaultLanguage = "en",
+        ThreadCount = _threads,
+        DownloadProgress = new Progress<double>(value => { _download = value; StateHasChanged(); }),
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        _processors = await JS.InvokeAsync<int>("eval", "navigator.hardwareConcurrency");
+        _saved = await BrowserTinyAsrEngine.IsCachedAsync(JS, Options);
+        if (_saved is true)
+        {
+            await LoadAsync();
+            _saved = _engine is not null; // if it failed, offer the download
+        }
+    }
+
+    private Task LoadAsync() => RunAsync(async () =>
+    {
+        var watch = Stopwatch.StartNew();
+        _audio ??= await BrowserAudio.CreateAsync(JS);
+        _engine = await BrowserTinyAsrEngine.LoadAsync(JS, Options);
+        _status = $"The model loaded in {watch.Elapsed.TotalSeconds:0.0} s. Threads: {_engine.ThreadCount}.";
+    });
+
+    private async Task ChangeThreadsAsync(ChangeEventArgs e)
+    {
+        _threads = int.Parse((string)e.Value!, CultureInfo.InvariantCulture);
+        await _engine!.DisposeAsync();
+        _engine = null;
+        _saved = true; // it is in the browser by now
+        await LoadAsync();
+        _saved = _engine is not null;
+    }
+
+    private Task SampleAsync() => RunAsync(async () => await TranscribeAsync(await Http.GetByteArrayAsync("en.wav")));
+
+    private Task FileAsync(InputFileChangeEventArgs e) => e.FileCount == 0 ? Task.CompletedTask : RunAsync(async () =>
+    {
+        using var memory = new MemoryStream();
+        await using var file = e.File.OpenReadStream(maxAllowedSize: 200 * 1024 * 1024);
+        await file.CopyToAsync(memory);
+        _picker = new object(); // a new control, so that the same file can be chosen again
+        await TranscribeAsync(memory.ToArray());
+    });
+
+    private async Task TranscribeAsync(byte[] file)
+    {
+        (_final, _partial, _status) = ("", "", "Transcribing…");
+        StateHasChanged();
+        var samples = await _audio!.DecodeAsync(file);
+        var watch = Stopwatch.StartNew();
+        var result = await _engine!.TranscribeAsync(samples, new TranscriptionOptions { Language = _language });
+        watch.Stop();
+        _final = result.Text;
+        _status = $"{result.Duration.TotalSeconds:0.0} s of audio in {watch.Elapsed.TotalSeconds:0.00} s "
+            + $"({result.Duration / watch.Elapsed:0} times real time).";
+    }
+
+    private Task ToggleMicrophoneAsync() => RunAsync(async () =>
+    {
+        if (_recording is null)
+        {
+            (_final, _partial, _status) = ("", "", "");
+            _session = _engine!.CreateStreamingSession(new StreamingOptions { Language = _language, LowCpu = true });
+            _recording = await _audio!.RecordAsync(async samples => Show(await _session.PushAsync(samples)));
+            _status = "Listening…";
+        }
+        else
+        {
+            _status = "Finishing…";
+            StateHasChanged();
+            var recording = _recording;
+            _recording = null;
+            await recording.DisposeAsync();
+            Show(await _session!.FinishAsync());
+            await _session.DisposeAsync();
+            _status = "";
+        }
+    });
+
+    private void Show(IReadOnlyList<TranscriptionUpdate> updates)
+    {
+        foreach (var update in updates)
+        {
+            switch (update)
+            {
+                case TranscriptionCommitted committed:
+                    _final += committed.Text + " ";
+                    _partial = "";
+                    break;
+                case TranscriptionPartial partial:
+                    _partial = partial.Text;
+                    break;
+            }
+        }
+
+        if (updates.Count > 0)
+        {
+            StateHasChanged();
+        }
+    }
+
+    private async Task RunAsync(Func<Task> work)
+    {
+        (_busy, _error) = (true, null);
+        try
+        {
+            await work();
+        }
+        catch (Exception e) when (e is TinyAsrException or HttpRequestException or IOException)
+        {
+            (_error, _status) = (e.Message, "");
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_recording is not null) await _recording.DisposeAsync();
+        if (_engine is not null) await _engine.DisposeAsync();
+        if (_audio is not null) await _audio.DisposeAsync();
+    }
+}

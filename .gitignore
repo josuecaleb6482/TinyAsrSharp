@@ -8,3 +8,4 @@ TestResults/
 /models/
 /native/target/
 /native/upstream/
+/src/TinyAsrSharp.Browser/wwwroot/*.wasm

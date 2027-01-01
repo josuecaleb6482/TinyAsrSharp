@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TinyAsrSharp in the browser</title>
+    <base href="/" />
+    <link rel="preload" id="webassembly" />
+    <link rel="icon" type="image/png" href="icon.png" />
+    <link rel="stylesheet" href="css/app.css" />
+    <script type="importmap"></script>
+    <script type="module" src="isolate.js"></script>
+</head>
+
+<body>
+    <div id="app"><main><p>Loading…</p></main></div>
+    <div id="blazor-error-ui" hidden></div>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js" autostart="false"></script>
+</body>
+
+</html>

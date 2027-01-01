@@ -1,6 +1,8 @@
 # Third-party notices
 
-The package TinyAsrSharp contains native libraries built from the projects below, without changes to their code.
+The package TinyAsrSharp contains native libraries, and TinyAsrSharp.Browser contains WebAssembly files, built from the
+projects below without changes to their code. The files `worker.js` and `helper.js` of TinyAsrSharp.Browser are based on the
+demo page of TinyASR, and were changed.
 
 ## TinyASR
 

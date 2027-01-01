@@ -5,6 +5,15 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+## [0.1.0-preview.3]
+
+### Added
+
+- TinyAsrSharp.Browser, a new package for Blazor WebAssembly. It transcribes files and the microphone inside the browser, with
+  the same interface, `ITinyAsrEngine`.
+- The constructors of `TinyAsrModelLoadException`, `TinyAsrLanguageNotSupportedException` and `TinyAsrAudioFormatException` are
+  public, for other implementations of `ITinyAsrEngine`.
+
 ## [0.1.0-preview.2]
 
 The code is the same as in 0.1.0-preview.1.

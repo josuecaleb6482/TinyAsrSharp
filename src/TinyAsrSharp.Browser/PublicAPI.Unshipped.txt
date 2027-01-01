@@ -1,0 +1,36 @@
+#nullable enable
+TinyAsrSharp.Browser.BrowserAudio
+TinyAsrSharp.Browser.BrowserAudio.DecodeAsync(byte[]! file, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<float[]!>!
+TinyAsrSharp.Browser.BrowserAudio.DisposeAsync() -> System.Threading.Tasks.ValueTask
+TinyAsrSharp.Browser.BrowserAudio.RecordAsync(System.Func<float[]!, System.Threading.Tasks.Task!>! onAudio) -> System.Threading.Tasks.Task<System.IAsyncDisposable!>!
+TinyAsrSharp.Browser.BrowserTinyAsrEngine
+TinyAsrSharp.Browser.BrowserTinyAsrEngine.CanDetectLanguage.get -> bool
+TinyAsrSharp.Browser.BrowserTinyAsrEngine.CreateStreamingSession(TinyAsrSharp.StreamingOptions? options = null) -> TinyAsrSharp.ITinyAsrStreamingSession!
+TinyAsrSharp.Browser.BrowserTinyAsrEngine.DetectLanguageAsync(System.ReadOnlyMemory<float> samples, System.Collections.Generic.IEnumerable<string!>? candidates = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TinyAsrSharp.LanguageDetectionResult?>!
+TinyAsrSharp.Browser.BrowserTinyAsrEngine.Dispose() -> void
+TinyAsrSharp.Browser.BrowserTinyAsrEngine.DisposeAsync() -> System.Threading.Tasks.ValueTask
+TinyAsrSharp.Browser.BrowserTinyAsrEngine.IsInterpreted.get -> bool
+TinyAsrSharp.Browser.BrowserTinyAsrEngine.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+TinyAsrSharp.Browser.BrowserTinyAsrEngine.StreamingChunkDuration.get -> System.TimeSpan
+TinyAsrSharp.Browser.BrowserTinyAsrEngine.ThreadCount.get -> int
+TinyAsrSharp.Browser.BrowserTinyAsrEngine.TranscribeAsync(System.ReadOnlyMemory<float> samples, TinyAsrSharp.TranscriptionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TinyAsrSharp.TranscriptionResult!>!
+TinyAsrSharp.Browser.BrowserTinyAsrEngine.TranscribeSegmentsAsync(System.Collections.Generic.IAsyncEnumerable<System.ReadOnlyMemory<float>>! audio, TinyAsrSharp.TranscriptionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<TinyAsrSharp.TranscriptionSegment!>!
+TinyAsrSharp.Browser.BrowserTinyAsrOptions
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.BrowserTinyAsrOptions() -> void
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.DefaultLanguage.get -> string?
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.DefaultLanguage.init -> void
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.DownloadProgress.get -> System.IProgress<double>?
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.DownloadProgress.init -> void
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.LanguageDetectionModelUrl.get -> string?
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.LanguageDetectionModelUrl.init -> void
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.ModelUrl.get -> string!
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.ModelUrl.init -> void
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.ParagraphModelUrl.get -> string?
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.ParagraphModelUrl.init -> void
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.ThreadCount.get -> int?
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.ThreadCount.init -> void
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.VadModelUrl.get -> string!
+TinyAsrSharp.Browser.BrowserTinyAsrOptions.VadModelUrl.init -> void
+static TinyAsrSharp.Browser.BrowserAudio.CreateAsync(Microsoft.JSInterop.IJSRuntime! js) -> System.Threading.Tasks.Task<TinyAsrSharp.Browser.BrowserAudio!>!
+static TinyAsrSharp.Browser.BrowserTinyAsrEngine.IsCachedAsync(Microsoft.JSInterop.IJSRuntime! js, TinyAsrSharp.Browser.BrowserTinyAsrOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+static TinyAsrSharp.Browser.BrowserTinyAsrEngine.LoadAsync(Microsoft.JSInterop.IJSRuntime! js, TinyAsrSharp.Browser.BrowserTinyAsrOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TinyAsrSharp.Browser.BrowserTinyAsrEngine!>!

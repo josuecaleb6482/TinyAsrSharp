@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Package">
+    <IsPackable>true</IsPackable>
+    <PackageId>TinyAsrSharp.Browser</PackageId>
+    <Title>TinyAsrSharp.Browser</Title>
+    <Description>Speech recognition in the browser for Blazor WebAssembly, with TinyASR: transcribe recordings and the microphone in 75 languages, without sending the audio to a server. Unofficial. Model files are downloaded separately.</Description>
+    <PackageTags>speech-recognition speech-to-text asr transcription tinyasr blazor webassembly browser microphone offline</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <PackageReference Include="Microsoft.JSInterop" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <ProjectReference Include="../TinyAsrSharp/TinyAsrSharp.csproj" />
+    <InternalsVisibleTo Include="TinyAsrSharp.Browser.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md;$(RepositoryRoot)assets/icon.png;$(RepositoryRoot)LICENSE;$(RepositoryRoot)THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+
+  <!-- The WebAssembly files are not in the repository: eng/build-native.cs leaves them in wwwroot. -->
+  <Target Name="CheckWebAssemblyFiles" BeforeTargets="GenerateNuspec">
+    <ItemGroup>
+      <_RequiredWasm Include="tinyasr;tinyasr-relaxed;tinyasr-mt;tinyasr-mt-relaxed" />
+      <_MissingWasm Include="@(_RequiredWasm)" Condition="!Exists('wwwroot/%(Identity).wasm')" />
+    </ItemGroup>
+    <Error Condition="'@(_MissingWasm)' != ''" Text="The package needs WebAssembly files that are not built: @(_MissingWasm). See CONTRIBUTING.md." />
+  </Target>
+
+</Project>

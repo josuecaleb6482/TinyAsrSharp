@@ -23,10 +23,20 @@ dotnet test
 
 Without the models, the tests that need them are skipped.
 
-To create a package for your computer only:
+The tests of TinyAsrSharp.Browser open Microsoft Edge. To use another browser, set `TINYASR_BROWSER` to `chrome` or to the
+path of one based on Chromium. They need the WebAssembly files and a published application, and are skipped without them:
+
+```shell
+dotnet run eng/build-native.cs -- --rid browser-wasm
+dotnet publish tests/BrowserTestApp -c Release -o artifacts/browser-test-app
+dotnet test --project tests/TinyAsrSharp.Browser.Tests
+```
+
+To create the packages for your computer only:
 
 ```shell
 dotnet pack src/TinyAsrSharp -o artifacts/packages -p:RequiredNativeRids=win-x64
+dotnet pack src/TinyAsrSharp.Browser -o artifacts/packages
 dotnet run eng/validate-package.cs -- artifacts/packages win-x64
 ```
 
@@ -55,7 +65,7 @@ Follow the steps at the top of `eng/build-native.cs`. The commit also appears in
 It only publishes to NuGet.org if the repository variable `PUBLISH_TO_NUGET` is `true`. Before that:
 
 1. On NuGet.org, create a [trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) policy
-   for this repository, with the workflow `release.yml` and the environment `nuget`.
+   for this repository that covers both packages, with the workflow `release.yml` and the environment `nuget`.
 2. On GitHub, create the environment `nuget`, and the secret `NUGET_USER` with your NuGet.org user name, not your email.
 
 No API key is stored. A published version cannot be deleted from NuGet.org or replaced, only unlisted.

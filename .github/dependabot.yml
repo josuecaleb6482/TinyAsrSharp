@@ -11,3 +11,4 @@ updates:
     ignore:
       # The package asks for the lowest version of each generation on purpose.
       - dependency-name: Microsoft.Extensions.*
+      - dependency-name: Microsoft.JSInterop

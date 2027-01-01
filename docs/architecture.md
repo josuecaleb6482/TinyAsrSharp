@@ -16,8 +16,21 @@ repository at a fixed commit.
 
 The version on crates.io (0.1.0) is not used: it is older, and it was published under the GPL 3.0.
 
-Blazor WebAssembly would need another package that talks to the official `.wasm` files through JavaScript.
-`ISpeechBackend` leaves room for it.
+## In the browser
+
+`TinyAsrSharp.Browser` is another package, because it shares no binaries with this one and depends on JavaScript. It
+implements `ITinyAsrEngine` directly and not `ISpeechBackend`, whose calls are synchronous: in the browser everything is a
+message to a Web Worker, so that the page does not freeze.
+
+```text
+BrowserTinyAsrEngine, BrowserAudio    public API
+tinyasr.js, audio.js, recorder.js     the page: messages, decoding, microphone
+worker.js, helper.js                  the workers: models, recognitions, threads
+tinyasr*.wasm                         TinyASR and its C API, from the official web build
+```
+
+There are four `.wasm` files, with and without threads and relaxed SIMD, and the browser only downloads the one that it can
+use. The code that runs the threads comes from the demo page of TinyASR. Models are kept in the cache storage of the browser.
 
 ## Layers
 

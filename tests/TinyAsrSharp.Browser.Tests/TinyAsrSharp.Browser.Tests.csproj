@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Opens BrowserTestApp in a real browser. Publish it first: see CONTRIBUTING.md. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.Playwright" />
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/TinyAsrSharp.Browser/TinyAsrSharp.Browser.csproj" />
+    <AssemblyMetadata Include="RepositoryRoot" Value="$(RepositoryRoot)" />
+  </ItemGroup>
+
+</Project>

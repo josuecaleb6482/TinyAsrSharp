@@ -27,3 +27,7 @@ dotnet_diagnostic.IDE1006.severity = none
 dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1861.severity = none
+
+# In the browser the code goes on in the page's only thread, which components need
+[src/TinyAsrSharp.Browser/**.cs]
+dotnet_diagnostic.CA2007.severity = none

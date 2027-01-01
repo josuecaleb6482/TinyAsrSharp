@@ -145,3 +145,6 @@ TinyAsrSharp.TranscriptionSegment.TranscriptionSegment() -> void
 TinyAsrSharp.TranscriptionSegment.Words.get -> System.Collections.Generic.IReadOnlyList<TinyAsrSharp.TranscribedWord!>!
 TinyAsrSharp.TranscriptionSegment.Words.init -> void
 TinyAsrSharp.TranscriptionUpdate
+TinyAsrSharp.TinyAsrLanguageNotSupportedException.TinyAsrLanguageNotSupportedException(string! language, System.Collections.Generic.IReadOnlyList<string!>! supportedLanguages) -> void
+TinyAsrSharp.TinyAsrModelLoadException.TinyAsrModelLoadException(string! message, string! modelPath, System.Exception? innerException = null) -> void
+TinyAsrSharp.TinyAsrAudioFormatException.TinyAsrAudioFormatException(string! message, System.Exception? innerException = null) -> void

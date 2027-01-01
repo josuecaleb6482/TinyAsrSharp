@@ -42,9 +42,24 @@ jobs:
           path: artifacts/native
           if-no-files-found: error
 
+  browser-engine:
+    name: WebAssembly
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet run eng/build-native.cs -- --rid browser-wasm
+      - uses: actions/upload-artifact@v7
+        with:
+          name: browser-wasm
+          path: src/TinyAsrSharp.Browser/wwwroot/*.wasm
+          if-no-files-found: error
+
   package:
     name: Package
-    needs: native
+    needs: [native, browser-engine]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -56,8 +71,13 @@ jobs:
           pattern: native-*
           path: artifacts/native
           merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: browser-wasm
+          path: src/TinyAsrSharp.Browser/wwwroot
       - run: dotnet format --verify-no-changes
       - run: dotnet pack src/TinyAsrSharp -c Release -o artifacts/packages
+      - run: dotnet pack src/TinyAsrSharp.Browser -c Release -o artifacts/packages
       - run: dotnet run eng/validate-package.cs -- artifacts/packages
       - uses: actions/upload-artifact@v7
         with:
@@ -99,3 +119,33 @@ jobs:
       - run: dotnet test -c Release
       - name: Use the package as an application would
         run: dotnet run --project tests/PackageSmokeTest -- models tests/TinyAsrSharp.Tests/assets/es.wav
+
+  browser:
+    name: Browser ${{ matrix.os }}
+    needs: package
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    env:
+      TINYASR_REQUIRE_BROWSER: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: artifacts/packages
+      - uses: actions/cache@v6
+        with:
+          path: models
+          key: models-${{ hashFiles('eng/download-models.cs') }}
+          enableCrossOsArchive: true
+      - run: dotnet run eng/download-models.cs
+      - name: Publish the test application with the package, as an application would
+        run: dotnet publish tests/BrowserTestApp -c Release -o artifacts/browser-test-app -p:UsePackage=true
+      - name: Test in Edge
+        run: dotnet test --project tests/TinyAsrSharp.Browser.Tests -c Release

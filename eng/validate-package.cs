@@ -1,4 +1,4 @@
-// Checks the content of the package before it is published.
+// Checks the content of the packages before it is published.
 //
 //   dotnet run eng/validate-package.cs -- artifacts/packages            all the platforms
 //   dotnet run eng/validate-package.cs -- artifacts/packages win-x64    only those listed
@@ -17,59 +17,70 @@ if (args.Length == 0)
 
 var rids = args.Length > 1 ? args[1..] : all;
 var errors = new List<string>();
-var packages = Directory.GetFiles(args[0], "TinyAsrSharp.*.nupkg");
-if (packages.Length != 1)
-{
-    Console.Error.WriteLine($"There must be one package in '{args[0]}', but there are {packages.Length}.");
-    return 1;
-}
-
-var expected = new List<string> { "TinyAsrSharp.nuspec", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", "icon.png" };
-expected.AddRange(frameworks.SelectMany(f => new[] { $"lib/{f}/TinyAsrSharp.dll", $"lib/{f}/TinyAsrSharp.xml" }));
-expected.AddRange(rids.Select(r => $"runtimes/{r}/native/" + r.Split('-')[0] switch
+string[] native = [.. rids.Select(r => $"runtimes/{r}/native/" + r.Split('-')[0] switch
 {
     "win" => "tinyasrsharp_native.dll",
     "osx" => "libtinyasrsharp_native.dylib",
     _ => "libtinyasrsharp_native.so",
-}));
-using (var package = ZipFile.OpenRead(packages[0]))
+})];
+string[] browser =
+[
+    .. new[] { "audio.js", "helper.js", "recorder.js", "tinyasr.js", "worker.js" }.Select(f => "staticwebassets/" + f),
+    .. new[] { "tinyasr", "tinyasr-relaxed", "tinyasr-mt", "tinyasr-mt-relaxed" }.Select(f => $"staticwebassets/{f}.wasm"),
+];
+Check("TinyAsrSharp", native);
+Check("TinyAsrSharp.Browser", browser);
+errors.ForEach(Console.Error.WriteLine);
+Console.WriteLine(errors.Count == 0 ? "The packages are valid." : $"{errors.Count} errors");
+return errors.Count == 0 ? 0 : 1;
+
+void Check(string id, string[] content)
 {
-    CheckFiles(package, expected);
-    CheckMetadata(package);
-    foreach (var entry in package.Entries.Where(e => e.FullName.StartsWith("runtimes/", StringComparison.Ordinal)))
+    // the version starts with a number, and the name of another package does not
+    var packages = Directory.GetFiles(args[0], id + ".*.nupkg").Where(p => char.IsDigit(Path.GetFileName(p)[id.Length + 1])).ToArray();
+    if (packages.Length != 1)
     {
-        CheckArchitecture(entry);
+        errors.Add($"There must be one package {id} in '{args[0]}', but there are {packages.Length}.");
+        return;
+    }
+
+    string[] common = [id + ".nuspec", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", "icon.png"];
+    using (var package = ZipFile.OpenRead(packages[0]))
+    {
+        CheckFiles(package, [.. common, .. content, .. frameworks.SelectMany(f => new[] { $"lib/{f}/{id}.dll", $"lib/{f}/{id}.xml" })]);
+        CheckMetadata(package, id);
+        foreach (var entry in package.Entries.Where(e => e.FullName.StartsWith("runtimes/", StringComparison.Ordinal)))
+        {
+            CheckArchitecture(entry);
+        }
+    }
+
+    var symbols = Path.ChangeExtension(packages[0], ".snupkg");
+    if (File.Exists(symbols))
+    {
+        using var package = ZipFile.OpenRead(symbols);
+        CheckFiles(package, [id + ".nuspec", .. frameworks.Select(f => $"lib/{f}/{id}.pdb")]);
+    }
+    else
+    {
+        errors.Add($"There is no symbol package of {id}.");
     }
 }
-
-var symbols = Path.ChangeExtension(packages[0], ".snupkg");
-if (File.Exists(symbols))
-{
-    using var package = ZipFile.OpenRead(symbols);
-    CheckFiles(package, ["TinyAsrSharp.nuspec", .. frameworks.Select(f => $"lib/{f}/TinyAsrSharp.pdb")]);
-}
-else
-{
-    errors.Add("There is no symbol package.");
-}
-
-errors.ForEach(Console.Error.WriteLine);
-Console.WriteLine(errors.Count == 0 ? $"{Path.GetFileName(packages[0])}: valid" : $"{errors.Count} errors");
-return errors.Count == 0 ? 0 : 1;
 
 void CheckFiles(ZipArchive package, IEnumerable<string> files)
 {
     // the parts that every package has, besides its files
     var found = package.Entries.Select(e => e.FullName)
+        .Where(n => !n.StartsWith("build", StringComparison.Ordinal)) // how the browser files reach the application
         .Where(n => n != "[Content_Types].xml" && !n.StartsWith("_rels/", StringComparison.Ordinal) && !n.StartsWith("package/", StringComparison.Ordinal))
         .ToHashSet();
     errors.AddRange(files.Where(f => !found.Remove(f)).Select(f => $"Missing: {f}"));
     errors.AddRange(found.Select(f => $"Unexpected: {f}"));
 }
 
-void CheckMetadata(ZipArchive package)
+void CheckMetadata(ZipArchive package, string id)
 {
-    using var stream = package.GetEntry("TinyAsrSharp.nuspec")!.Open();
+    using var stream = package.GetEntry(id + ".nuspec")!.Open();
     var metadata = XDocument.Load(stream).Root!.Elements().First();
     XElement? Get(string name) => metadata.Elements().FirstOrDefault(e => e.Name.LocalName == name);
     string[] required = ["id", "version", "authors", "description", "tags", "projectUrl", "readme", "icon", "releaseNotes", "copyright"];

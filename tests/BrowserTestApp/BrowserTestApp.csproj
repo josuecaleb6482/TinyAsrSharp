@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <!-- What TinyAsrSharp.Browser.Tests runs inside a browser. Published, so that it is trimmed as applications are. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+  </ItemGroup>
+
+  <!-- With UsePackage=true, the package of artifacts/packages instead of the project, as an application would. -->
+  <PropertyGroup Condition="'$(UsePackage)' == 'true'">
+    <RestoreAdditionalProjectSources>$(RepositoryRoot)artifacts/packages</RestoreAdditionalProjectSources>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory)obj/packages</RestorePackagesPath>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsePackage)' == 'true'">
+    <PackageReference Include="TinyAsrSharp.Browser" VersionOverride="$(VersionPrefix)-$(VersionSuffix)" Condition="'$(VersionSuffix)' != ''" />
+    <PackageReference Include="TinyAsrSharp.Browser" VersionOverride="$(VersionPrefix)" Condition="'$(VersionSuffix)' == ''" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsePackage)' != 'true'">
+    <ProjectReference Include="../../src/TinyAsrSharp.Browser/TinyAsrSharp.Browser.csproj" />
+  </ItemGroup>
+
+</Project>

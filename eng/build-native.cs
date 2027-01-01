@@ -2,6 +2,7 @@
 //
 //   dotnet run eng/build-native.cs                        this computer
 //   dotnet run eng/build-native.cs -- --rid linux-arm64   another platform (repeat --rid for several)
+//   dotnet run eng/build-native.cs -- --rid browser-wasm  the WebAssembly files of src/TinyAsrSharp.Browser/wwwroot
 //   dotnet run eng/build-native.cs -- --zig ...           with cargo-zigbuild: Linux libraries that run on older systems
 //
 // It needs git and Rust (https://rustup.rs). The sources of TinyASR come from its official repository, at the commit
@@ -18,6 +19,11 @@ using System.Runtime.InteropServices;
 const string Repository = "https://github.com/dkaraush/tinyasr";
 const string Commit = "c2e03f26442ab2e4b9e14c3919a85eede2f86d84";
 
+// WebAssembly threads need the standard library built again with them, which only a nightly version of Rust can do.
+const string Browser = "browser-wasm";
+const string BrowserTarget = "wasm32-unknown-unknown";
+const string BrowserToolchain = "nightly-2027-01-01";
+
 // rid -> Rust target. On Windows, Rust must use the MSVC toolchain, its default.
 var targets = new Dictionary<string, string>
 {
@@ -27,6 +33,7 @@ var targets = new Dictionary<string, string>
     ["linux-arm64"] = "aarch64-unknown-linux-gnu",
     ["osx-x64"] = "x86_64-apple-darwin",
     ["osx-arm64"] = "aarch64-apple-darwin",
+    [Browser] = BrowserTarget,
 };
 
 var root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(ScriptPath())!, ".."));
@@ -61,7 +68,14 @@ if (rids.Find(r => !targets.ContainsKey(r)) is { } unknown)
 FetchSources();
 foreach (var rid in rids)
 {
-    Build(rid, targets[rid]);
+    if (rid == Browser)
+    {
+        BuildForBrowser();
+    }
+    else
+    {
+        Build(rid, targets[rid]);
+    }
 }
 
 return 0;
@@ -70,7 +84,8 @@ void FetchSources()
 {
     var upstream = Path.Combine(native, "upstream");
     var marker = Path.Combine(upstream, ".commit");
-    if (File.Exists(marker) && File.ReadAllText(marker).Trim() == Commit)
+    if (File.Exists(marker) && File.ReadAllText(marker).Trim() == Commit
+        && Directory.Exists(Path.Combine(upstream, "web", "wasm")))
     {
         return;
     }
@@ -88,7 +103,7 @@ void FetchSources()
     Directory.CreateDirectory(upstream);
     Run("git", upstream, "init", "--quiet");
     Run("git", upstream, "config", "core.autocrlf", "false");
-    Run("git", upstream, "sparse-checkout", "set", "--no-cone", "/src/", "/include/", "/Cargo.toml", "/LICENSE", "/README.md");
+    Run("git", upstream, "sparse-checkout", "set", "--no-cone", "/src/", "/include/", "/web/wasm/", "/Cargo.toml", "/LICENSE", "/README.md");
 
     // --filter: the models are over 1 GB, and are not downloaded
     Run("git", upstream, "fetch", "--quiet", "--depth", "1", "--filter=blob:none", Repository, Commit);
@@ -124,6 +139,39 @@ void Build(string rid, string target)
     var destination = Path.Combine(root, "artifacts", "native", rid, "native", name);
     Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
     File.Copy(Path.Combine(output, target, "release", name), destination, overwrite: true);
+    Console.WriteLine(destination);
+}
+
+// The official web build (web/build.sh of TinyASR), with its same flags: with and without threads, and with and without
+// relaxed SIMD, which not every browser has.
+void BuildForBrowser()
+{
+    Run("rustup", native, "toolchain", "install", BrowserToolchain, "--profile", "minimal", "--component", "rust-src", "--no-self-update");
+    string[] threads =
+    [
+        "-Clink-arg=--shared-memory", "-Clink-arg=--import-memory",
+        "-Clink-arg=--initial-memory=67108864", "-Clink-arg=--max-memory=1073741824",
+        .. new[] { "__wasm_init_tls", "__tls_size", "__tls_align", "__stack_pointer" }.Select(e => $"-Clink-arg=--export={e}"),
+    ];
+    const string Atomics = ",+atomics,+bulk-memory,+mutable-globals";
+    BuildVariant("tinyasr", "+simd128");
+    BuildVariant("tinyasr-relaxed", "+simd128,+relaxed-simd");
+    BuildVariant("tinyasr-mt", "+simd128" + Atomics, threads);
+    BuildVariant("tinyasr-mt-relaxed", "+simd128,+relaxed-simd" + Atomics, threads);
+}
+
+void BuildVariant(string name, string features, params string[] flags)
+{
+    var output = Path.Combine(native, "target", Browser, name);
+    Environment.SetEnvironmentVariable("RUSTUP_TOOLCHAIN", BrowserToolchain);
+    Environment.SetEnvironmentVariable("CARGO_PROFILE_RELEASE_TRIM_PATHS", "all"); // no local paths in the files
+    Environment.SetEnvironmentVariable("CARGO_ENCODED_RUSTFLAGS", string.Join('\x1f', [$"-Ctarget-feature={features}", .. flags]));
+    Run("cargo", Path.Combine(native, "upstream", "web", "wasm"), "build", "-Zbuild-std=std,panic_abort", "--release", "--target", BrowserTarget, "--target-dir", output);
+    Environment.SetEnvironmentVariable("RUSTUP_TOOLCHAIN", null);
+    Environment.SetEnvironmentVariable("CARGO_PROFILE_RELEASE_TRIM_PATHS", null);
+
+    var destination = Path.Combine(root, "src", "TinyAsrSharp.Browser", "wwwroot", name + ".wasm");
+    File.Copy(Path.Combine(output, BrowserTarget, "release", "tinyasr_web.wasm"), destination, overwrite: true);
     Console.WriteLine(destination);
 }
 

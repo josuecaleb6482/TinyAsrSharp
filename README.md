@@ -23,6 +23,9 @@ dotnet add package TinyAsrSharp --prerelease
 It works on .NET 8 and later. Microsoft [ended the support](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/)
 of .NET 8 and 9 in November 2026, so .NET 10 or later is recommended.
 
+For Blazor WebAssembly, where the recognition runs in the browser, use
+[TinyAsrSharp.Browser](https://github.com/josuecaleb6482/TinyAsrSharp/blob/main/src/TinyAsrSharp.Browser/README.md).
+
 ## Download the models
 
 The package does not include models, because each one is about 30 MiB and you only need those of your languages. You need
@@ -166,13 +169,12 @@ The errors of the library derive from `TinyAsrException`:
   which have at most 20 seconds.
 - If the native code hits an internal error (a Rust panic), the process ends. .NET cannot catch it. If you process
   audio from strangers on a server, consider a separate process.
-- It does not run in the browser (Blazor WebAssembly). See [why](https://github.com/josuecaleb6482/TinyAsrSharp/blob/main/docs/architecture.md).
 - The tests of this package recognize short recordings in English and Spanish. They do not measure precision: for that, see
   the [benchmark of TinyASR](https://dkaraush.github.io/tinyasr/benchmark.html).
 
 ## More
 
-- Samples: [microphone](https://github.com/josuecaleb6482/TinyAsrSharp/tree/main/samples/Microphone) and [WAV files](https://github.com/josuecaleb6482/TinyAsrSharp/tree/main/samples/Transcribe)
+- Samples: [browser](https://github.com/josuecaleb6482/TinyAsrSharp/tree/main/samples/Browser), [microphone](https://github.com/josuecaleb6482/TinyAsrSharp/tree/main/samples/Microphone) and [WAV files](https://github.com/josuecaleb6482/TinyAsrSharp/tree/main/samples/Transcribe)
 - [Architecture and decisions](https://github.com/josuecaleb6482/TinyAsrSharp/blob/main/docs/architecture.md)
 - [Contribute, report an error or ask for a feature](https://github.com/josuecaleb6482/TinyAsrSharp/blob/main/CONTRIBUTING.md)
 

@@ -23,6 +23,9 @@ dotnet add package TinyAsrSharp --prerelease
 Funciona en .NET 8 y posteriores. Microsoft [terminó el soporte](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/)
 de .NET 8 y 9 en noviembre de 2026, así que se recomienda .NET 10 o posterior.
 
+Para Blazor WebAssembly, donde el reconocimiento se ejecuta en el navegador, usa
+[TinyAsrSharp.Browser](src/TinyAsrSharp.Browser/README.md) (en inglés).
+
 ## Descargar los modelos
 
 El paquete no incluye modelos, porque cada uno pesa unos 30 MiB y solo necesitas los de tus idiomas. Hacen falta dos archivos

@@ -11,21 +11,8 @@
     <IsPackable>true</IsPackable>
     <PackageId>TinyAsrSharp</PackageId>
     <Title>TinyAsrSharp</Title>
-    <Authors>josuecaleb6482</Authors>
-    <Copyright>Copyright (c) josuecaleb6482 2026</Copyright>
     <Description>On-device speech recognition for .NET with TinyASR: transcribe recordings and live audio in 75 languages, with word timestamps and language detection. Unofficial wrapper of the native TinyASR library. Model files are downloaded separately.</Description>
     <PackageTags>speech-recognition speech-to-text asr transcription tinyasr audio offline on-device streaming</PackageTags>
-    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/josuecaleb6482/TinyAsrSharp</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/josuecaleb6482/TinyAsrSharp</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
-    <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageIcon>icon.png</PackageIcon>
-    <PackageReleaseNotes>See https://github.com/josuecaleb6482/TinyAsrSharp/blob/main/CHANGELOG.md</PackageReleaseNotes>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <EnablePackageValidation>true</EnablePackageValidation>
     <!-- After the first stable release, set PackageValidationBaselineVersion to it to detect breaking changes. -->
   </PropertyGroup>
 
